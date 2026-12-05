@@ -65,6 +65,7 @@ The Homebrew Pi installation was verified as **1.8.0**. A stale pnpm `pi` 1.5.2 
 - `yarn audit` reports all security advisories; `yarn audit:ci` fails on high/critical advisories without exceptions.
 - CI already enforced high/critical audits; it now uses the shared command, also builds, and runs weekly and on manual dispatch to catch new advisories without a source change.
 - Publishing now runs the same audit gate before the step with npm credentials.
+- Git installation without development dependencies uses esbuild 0.28.2, matching the audited graph, instead of unpinned npx tsup or an ancestor's incomplete toolchain. An isolated production-only installation and Pi's real extension loader were exercised successfully; unit tests cover prebuilt/local/fallback paths and builder failures.
 - Validation includes `yarn check`, `yarn build`, `yarn test:coverage`, an immutable reinstall, both audit commands, focused dependency compatibility probes and native-fetch rejection tests. Dependency auditing and source-level protections are separate checks.
 
 ## Existing safeguards checked

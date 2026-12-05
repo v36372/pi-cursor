@@ -5,6 +5,7 @@
 ### Fixed
 
 - Add Gemini 4 Neon (`gemini-4-neon`) to the offline fallback catalog with image support and a 200K default context window. Live discovery remains authoritative for extended context and selectable effort variants. Use Cursor's documented $3 input / $15 output / $0.15 cache-read pricing per million tokens, including discovered Neon variants.
+- Fix Git package installs that omit development dependencies: build with pinned esbuild instead of accidentally using an incomplete ancestor tsup/TypeScript installation. Existing bundles do not download tools; development checkouts retain their local build toolchain.
 
 ### Security
 
