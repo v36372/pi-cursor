@@ -1,0 +1,176 @@
+{
+  "rawModels": [
+    {
+      "id": "gemini-4-neon-high",
+      "name": "Gemini 4 Neon High",
+      "reasoning": false,
+      "contextWindow": 200000,
+      "maxTokens": 64000
+    },
+    {
+      "id": "gemini-4-neon-low",
+      "name": "Gemini 4 Neon Low",
+      "reasoning": false,
+      "contextWindow": 200000,
+      "maxTokens": 64000
+    },
+    {
+      "id": "gemini-4-neon-medium",
+      "name": "Gemini 4 Neon Medium",
+      "reasoning": false,
+      "contextWindow": 200000,
+      "maxTokens": 64000
+    },
+    {
+      "id": "gemini-4-neon-xhigh",
+      "name": "Gemini 4 Neon Extra High",
+      "reasoning": false,
+      "contextWindow": 200000,
+      "maxTokens": 64000
+    }
+  ],
+  "parameterizedModels": [
+    {
+      "name": "gemini-4-neon",
+      "variants": [
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "300k"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "low"
+            }
+          ],
+          "isMaxMode": false,
+          "displayName": "Gemini 4 Neon Low",
+          "displayNameOutsidePicker": "Gemini 4 Neon Low",
+          "variantStringRepresentation": "gemini-4-neon[context=300k,reasoning_effort=low]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "300k"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "medium"
+            }
+          ],
+          "isMaxMode": false,
+          "displayName": "Gemini 4 Neon Medium",
+          "displayNameOutsidePicker": "Gemini 4 Neon Medium",
+          "variantStringRepresentation": "gemini-4-neon[context=300k,reasoning_effort=medium]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "300k"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "high"
+            }
+          ],
+          "isMaxMode": false,
+          "displayName": "Gemini 4 Neon High",
+          "isDefaultNonMaxConfig": true,
+          "displayNameOutsidePicker": "Gemini 4 Neon High",
+          "variantStringRepresentation": "gemini-4-neon[context=300k,reasoning_effort=high]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "300k"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "xhigh"
+            }
+          ],
+          "isMaxMode": false,
+          "displayName": "Gemini 4 Neon Extra High",
+          "displayNameOutsidePicker": "Gemini 4 Neon Extra High",
+          "variantStringRepresentation": "gemini-4-neon[context=300k,reasoning_effort=xhigh]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "1m"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "low"
+            }
+          ],
+          "isMaxMode": true,
+          "displayName": "Gemini 4 Neon 1M Low",
+          "displayNameOutsidePicker": "Gemini 4 Neon 1M Low",
+          "variantStringRepresentation": "gemini-4-neon[context=1m,reasoning_effort=low]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "1m"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "medium"
+            }
+          ],
+          "isMaxMode": true,
+          "displayName": "Gemini 4 Neon 1M Medium",
+          "displayNameOutsidePicker": "Gemini 4 Neon 1M Medium",
+          "variantStringRepresentation": "gemini-4-neon[context=1m,reasoning_effort=medium]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "1m"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "high"
+            }
+          ],
+          "isMaxMode": true,
+          "displayName": "Gemini 4 Neon 1M High",
+          "isDefaultMaxConfig": true,
+          "displayNameOutsidePicker": "Gemini 4 Neon 1M High",
+          "variantStringRepresentation": "gemini-4-neon[context=1m,reasoning_effort=high]"
+        },
+        {
+          "parameters": [
+            {
+              "id": "context",
+              "value": "1m"
+            },
+            {
+              "id": "reasoning_effort",
+              "value": "xhigh"
+            }
+          ],
+          "isMaxMode": true,
+          "displayName": "Gemini 4 Neon 1M Extra High",
+          "displayNameOutsidePicker": "Gemini 4 Neon 1M Extra High",
+          "variantStringRepresentation": "gemini-4-neon[context=1m,reasoning_effort=xhigh]"
+        }
+      ],
+      "supportsImages": true,
+      "supportsMaxMode": true,
+      "contextTokenLimit": 300000,
+      "contextTokenLimitForMaxMode": 1000000,
+      "clientDisplayName": "Gemini 4 Neon",
+      "serverModelName": "gemini-4-neon",
+      "supportsNonMaxMode": true
+    }
+  ]
+}

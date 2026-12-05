@@ -114,11 +114,15 @@ export function cursorEffortLabel(value: string): string {
   );
 }
 
+type CursorEffortParameterId = "reasoning" | "effort" | "reasoning_effort";
+
 export function metadataEffortParameterId(
   variant: CursorParameterizedVariant,
-): "reasoning" | "effort" | undefined {
+): CursorEffortParameterId | undefined {
   if (variant.parameters.some((parameter) => parameter.id === "reasoning")) return "reasoning";
   if (variant.parameters.some((parameter) => parameter.id === "effort")) return "effort";
+  if (variant.parameters.some((parameter) => parameter.id === "reasoning_effort"))
+    return "reasoning_effort";
   return undefined;
 }
 
@@ -227,7 +231,7 @@ export function buildParameterizedRowsFromGroup(options: {
   model: CursorParameterizedModel;
   variants: CursorParameterizedVariant[];
   requestedMaxMode: boolean;
-  effortParameterId?: "reasoning" | "effort";
+  effortParameterId?: CursorEffortParameterId;
 }): CursorModel[] {
   const first = options.variants[0];
   if (!first) return [];
@@ -329,7 +333,7 @@ export function modelsFromParameterizedMetadata(
   for (const model of parameterizedModels) {
     const groups = new Map<
       string,
-      { effortParameterId?: "reasoning" | "effort"; variants: CursorParameterizedVariant[] }
+      { effortParameterId?: CursorEffortParameterId; variants: CursorParameterizedVariant[] }
     >();
     for (const variant of model.variants) {
       if (variant.parameters.length === 0) continue;

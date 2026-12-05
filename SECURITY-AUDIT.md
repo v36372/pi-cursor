@@ -78,4 +78,4 @@ The Homebrew Pi installation was verified as **1.8.0**. A stale pnpm `pi` 1.5.2 
 
 ## Model verification limit
 
-Neon's ID, default context, image capability and pricing were checked against [Cursor's model documentation](https://cursor.com/docs/models/gemini-4-neon). Account-specific Neon streaming and its precise live effort variants were not exercised. Offline entries deliberately do not invent those controls; discovered metadata remains authoritative.
+Neon's ID, image capability and pricing were checked against [Cursor's model documentation](https://cursor.com/docs/models/gemini-4-neon). Subsequent authenticated discovery confirmed low/medium/high/xhigh under `reasoning_effort`, 300K standard context and 1M Max context; the live 300K value supersedes the documentation's 200K when discovered. A sanitized Neon-only catalog fixture tests those exact controls and routes. One live standard-context Neon request with `high` effort completed successfully; the other effort levels and 1M streaming were not individually exercised. Offline entries remain conservative; discovered metadata remains authoritative.
