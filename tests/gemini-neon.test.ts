@@ -50,6 +50,12 @@ describe("Gemini 4 Neon", () => {
     const model = models.find((m) => m.id === id);
     expect(model).toBeDefined();
     expect(modelConfig(model!)).toMatchObject({
+      name:
+        id === "gemini-4-neon-1m"
+          ? "Gemini 4 Neon 1M"
+          : id === "gemini-4-neon-max"
+            ? "Gemini 4 Neon Max"
+            : "Gemini 4 Neon",
       reasoning: true,
       contextWindow: window,
       thinkingLevelMap: {

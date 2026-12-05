@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Remove representative effort labels such as "Medium" from collapsed model names. Gemini 4 Neon now displays its family name while Pi's separate thinking selector controls effort; context, Max, Thinking and Fast labels and routing are preserved.
 - Recognize Cursor's `reasoning_effort` model parameter alongside `reasoning` and `effort`. Authenticated Neon discovery now exposes low/medium/high/xhigh thinking controls for standard, Max and 1M rows and preserves the advertised context/effort parameters instead of losing them during grouping.
 - Add Gemini 4 Neon (`gemini-4-neon`) to the offline fallback catalog with image support and a 200K default context window. Live discovery remains authoritative for extended context and selectable effort variants. Use Cursor's documented $3 input / $15 output / $0.15 cache-read pricing per million tokens, including discovered Neon variants.
 - Fix Git package installs that omit development dependencies: build with pinned esbuild instead of accidentally using an incomplete ancestor tsup/TypeScript installation. Existing bundles do not download tools; development checkouts retain their local build toolchain.

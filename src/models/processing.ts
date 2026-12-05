@@ -236,6 +236,19 @@ export function buildEffortMap(efforts: Set<string>): CursorEffortMap {
   };
 }
 
+/** Effort is a separate Pi control, not part of a collapsed model's name. */
+function collapsedDisplayName(model: CursorModel): string {
+  const { effort } = parseModelId(model.id);
+  if (!effort) return model.name;
+  const label = effort === "xhigh" ? "(?:extra[- ]high|xhigh)" : effort;
+  // Preserve context, Max Mode, Thinking/Fast and policy annotations. Only
+  // remove the representative's known effort label, not arbitrary name words.
+  return model.name.replace(
+    new RegExp(`\\s+\\(?${label}\\)?(?=(?:\\s+(?:thinking|fast))*(?:\\s+\\([^)]*\\))?$)`, "i"),
+    "",
+  );
+}
+
 /** Dedup raw models: collapse effort variants into one entry with supportsReasoningEffort. */
 export function processModels(raw: CursorModel[]): ProcessedModel[] {
   // Group by (base, fast, thinking)
@@ -301,6 +314,7 @@ export function processModels(raw: CursorModel[]): ProcessedModel[] {
       result.push({
         ...rep,
         id,
+        name: collapsedDisplayName(rep),
         contextWindow: clampCursorContextWindow(id, rep.name, rep.contextWindow),
         supportsEffort: true,
         effortMap,
