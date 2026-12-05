@@ -5,6 +5,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,5 +30,6 @@ jobs:
           cache: yarn
       - run: yarn install --immutable
       - run: yarn check
+      - run: yarn build
       - run: yarn test:coverage
-      - run: yarn npm audit --all --recursive --no-deprecations --severity high
+      - run: yarn audit:ci

@@ -28,6 +28,7 @@ import { getBridgeFactory } from "./bridge-session.js";
 import { getCursorAgentUrl } from "./config.js";
 import { writeCachedCatalog } from "./model-cache.js";
 import { inferCursorContextWindow, inferCursorMaxOutputTokens } from "../models/limits.js";
+import { safeError } from "../utils/security.js";
 
 // Re-exported so existing importers of the model-discovery surface keep working.
 export {
@@ -203,10 +204,7 @@ export async function getCursorModels(
       }
     }
   } catch (err) {
-    console.error(
-      "[cursor-provider] Model discovery failed:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("[cursor-provider] Model discovery failed:", safeError(err));
   }
   console.warn("[cursor-provider] Model discovery returned no models");
   return [];
@@ -255,10 +253,7 @@ export async function getCursorParameterizedModels(
     cachedParameterizedModels = { tokenHash, models, expiresAt: Date.now() + MODEL_CACHE_TTL_MS };
     return models;
   } catch (err) {
-    console.error(
-      "[cursor-provider] Parameterized model discovery failed:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("[cursor-provider] Parameterized model discovery failed:", safeError(err));
     return [];
   }
 }

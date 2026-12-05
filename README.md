@@ -31,7 +31,7 @@ or CLI, it just works — no setup beyond installing the package.
 |                             |                                                                                      |
 | --------------------------- | ------------------------------------------------------------------------------------ |
 | **Pi Coding Agent / Pi AI** | version `0.80.0` or later                                                            |
-| **Node.js**                 | version `22` or later — the only supported runtime                                   |
+| **Node.js**                 | version `22.19.0` or later — the only supported runtime                              |
 | **A Cursor account**        | with model access — signed in via the Cursor app, Cursor CLI, or browser login below |
 
 ## Install
@@ -181,7 +181,7 @@ Pi Coding Agent  →  streamSimple (cursor-native)
 
 - **Transport:** Native Connect/protobuf streaming over HTTP/2, in-process via `h2-session.ts` — no subprocess.
 - **Infrastructure Context Normalization:** Side-channel user messages (context-mode routing, post-compaction `<session_state>`, and explicit `[pi-lens automated … not a user request]` notices) are safely normalized into the system prompt so Cursor models stay focused on your primary task.
-- **Local operations through Pi:** File reads, searches, directory listings, writes, deletions, and shell commands run through the tools registered in Pi. Native Cursor local calls are rejected with guidance to call a Pi MCP tool using its own schema; this may require an extra model response. There is no built-in local fallback when Pi lacks a suitable tool. Eight rejected local requests without a Pi tool result stop the run at a receive-chunk boundary, unless Pi calls are already awaiting results. Pending Pi calls take priority; sending their results resets the counter. Web search and fetch are unchanged. This tool policy is sent even when `PI_CURSOR_PROMPT_HISTORY=0`.
+- **Local operations and client-side fetch through Pi:** File reads, searches, directory listings, writes, deletions, shell commands, and client-side web fetch use tools registered in Pi. Native Cursor local/fetch calls are rejected with guidance to call a suitable Pi MCP tool using its own schema; this may require an extra model response. No operation is automatically executed or rerouted, and there is no built-in fallback when Pi lacks a suitable tool. Eight rejected local/fetch requests without a Pi tool result stop the run at a receive-chunk boundary, unless Pi calls are already awaiting results. Pending Pi calls take priority; sending their results resets the counter. Cursor-hosted web search/fetch are unchanged and do not execute HTTP requests on your machine. This tool policy is sent even when `PI_CURSOR_PROMPT_HISTORY=0`. Registered Pi web tools remain responsible for their own network permissions and response-size limits.
 - **Context-Efficient Tools:** MCP schemas are compacted without changing callable constraints, and exact conversational-only turns (`hi`, `thanks`, etc.) omit tools entirely. Actionable prompts always retain tools.
 - **Cross-Platform:** Tested and fully compatible with macOS, Linux, Windows, and WSL.
 
@@ -287,7 +287,7 @@ layer. Never hand-edit it — regenerate with `yarn proto:gen` (see
 
 ## Runtime
 
-`pi-cursor` targets **Node.js >= 22**. All Cursor HTTP/2 transport (the bidirectional chat
+`pi-cursor` targets **Node.js >= 22.19.0**. All Cursor HTTP/2 transport (the bidirectional chat
 stream and the unary discovery RPCs) runs in-process via `node:http2` — no subprocess is spawned.
 
 `/cursor.doctor` reports the host as `runtime=node <version>` (or `runtime=bun <version>` if the
@@ -304,6 +304,8 @@ yarn check
 ```
 
 `yarn check` runs TypeScript typechecking, ESLint, Prettier format verification, security checks, the protobuf staleness check, and unit tests.
+
+Run `yarn build` and `yarn audit` before release. `yarn audit:ci` fails on high or critical advisories without suppressions; CI runs it on changes and weekly, and publishing runs it before accessing the npm token. Repository resolutions secure the development graph, not an independently installed Pi host: keep the host updated too. See [SECURITY-AUDIT.md](SECURITY-AUDIT.md) for the remaining source findings and validated override rationale.
 
 | Script             | Purpose                                                                        |
 | ------------------ | ------------------------------------------------------------------------------ |

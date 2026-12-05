@@ -5,7 +5,7 @@
  * on the same stream or the server parks waiting:
  *   - `kvServerMessage`   blob get/set against the local blob store
  *   - `execServerMessage`  tool execution — MCP calls are handed to the caller;
- *     native local tools are rejected with Pi MCP guidance; fetch runs on this stream
+ *     native local tools and client-side fetch are rejected with Pi MCP guidance
  *   - `interactionQuery`  permission prompts, answered by ./interaction-query.ts
  *
  * Every handler returns whether it made forward progress, which is what feeds
@@ -422,7 +422,7 @@ function handleExecMessage(
   return handleExecMessageInner(execMsg, mcpTools, sendFrame, onMcpExec, onLocalWork);
 }
 
-/** Routes Pi calls, rejects native local requests, and dispatches the remaining native handlers. */
+/** Routes Pi calls, rejects native local/fetch requests, and dispatches metadata handlers. */
 function handleExecMessageInner(
   execMsg: ExecServerMessage,
   mcpTools: McpToolDefinition[],
@@ -496,6 +496,14 @@ function handleExecMessageInner(
   const request = execMsg.message;
   let rejection: MessageInitShape<typeof ExecClientMessageSchema>["message"];
   switch (request.case) {
+    case "fetchArgs":
+      rejection = {
+        case: "fetchResult",
+        value: {
+          result: { case: "error", value: { url: request.value.url, error: REJECT_REASON } },
+        },
+      };
+      break;
     case "readArgs":
     case "lsArgs":
     case "writeArgs":

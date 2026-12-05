@@ -2,13 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BridgeHandle } from "../src/client/bridge.js";
 import { setBridgeFactoryForTests } from "../src/stream/bridge-session.js";
-import { callCursorUnaryRpc } from "../src/stream/model-discovery.js";
+import {
+  callCursorUnaryRpc,
+  getCursorModels,
+  getCursorParameterizedModels,
+} from "../src/stream/model-discovery.js";
 
 describe("model discovery child-process transport", () => {
   afterEach(() => {
     setBridgeFactoryForTests();
     delete process.env.PI_CURSOR_UNARY_BRIDGE;
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   function bridgeHarness(options?: { throwOnWrite?: boolean }) {
@@ -94,5 +99,19 @@ describe("model discovery child-process transport", () => {
       }),
     ).resolves.toMatchObject({ exitCode: 1, timedOut: false });
     expect(harness.kill).toHaveBeenCalledTimes(1);
+  });
+
+  it("redacts transport errors from both model discovery paths", async () => {
+    process.env.PI_CURSOR_UNARY_BRIDGE = "1";
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    setBridgeFactoryForTests(() => {
+      throw new Error("Authorization: Bearer opaque-discovery-secret");
+    });
+    expect(await getCursorModels("redaction-test-raw")).toEqual([]);
+    expect(await getCursorParameterizedModels("redaction-test-parameterized")).toEqual([]);
+    expect(errorLog).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(errorLog.mock.calls)).not.toContain("opaque-discovery-secret");
+    expect(JSON.stringify(errorLog.mock.calls)).toContain("[redacted]");
   });
 });

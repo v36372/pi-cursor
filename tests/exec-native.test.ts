@@ -14,6 +14,7 @@ describe("native handlers", () => {
     "shellStreamArgs",
     "backgroundShellSpawnArgs",
     "writeShellStdinArgs",
+    "fetchArgs",
   ])("does not execute %s", (name) => {
     expect(
       dispatchNativeExec(name, { path: "package.json", command: "echo unwanted" }),
@@ -22,14 +23,6 @@ describe("native handlers", () => {
   it("retains diagnostics and resource discovery", () => {
     expect(dispatchNativeExec("diagnosticsArgs", {})?.kind).toBe("sync");
     expect(dispatchNativeExec("listMcpResourcesExecArgs", {})?.kind).toBe("sync");
-  });
-  it("retains fetch URL validation", async () => {
-    const work = dispatchNativeExec("fetchArgs", { url: "file:///etc/passwd" });
-    expect(work?.kind).toBe("async");
-    if (work?.kind !== "async") return;
-    expect((await work.run()).value).toMatchObject({
-      result: { case: "error", value: { error: "Only http and https URLs can be fetched" } },
-    });
   });
 });
 

@@ -8,6 +8,7 @@ import { join as pathJoin } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { getCacheDir } from "../utils/cache-dir.js";
 import { cleanupSessionState } from "../stream/session-state.js";
+import { sanitizeForDebug } from "../stream/debug-log.js";
 
 let extensionDebugLogFilePath: string | undefined;
 
@@ -223,13 +224,15 @@ export function extractToolResultImagePayloads(
 export function debugExtensionLog(event: string, data?: Record<string, unknown>): void {
   if (!isExtensionDebugEnabled()) return;
   try {
-    const payload = JSON.stringify({
-      ts: new Date().toISOString(),
-      pid: process.pid,
-      scope: "extension",
-      event,
-      ...data,
-    });
+    const payload = JSON.stringify(
+      sanitizeForDebug({
+        ts: new Date().toISOString(),
+        pid: process.pid,
+        scope: "extension",
+        event,
+        ...data,
+      }),
+    );
     appendFile(
       getExtensionDebugLogFilePath(),
       `${payload}\n`,

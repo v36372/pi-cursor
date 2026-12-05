@@ -75,6 +75,7 @@ const localCases = [
   ["shellStreamArgs", "shellStream", "rejected"],
   ["backgroundShellSpawnArgs", "backgroundShellSpawnResult", "rejected"],
   ["writeShellStdinArgs", "writeShellStdinResult", "error"],
+  ["fetchArgs", "fetchResult", "error"],
 ];
 
 describe("Pi-only local tool routing", () => {
@@ -139,6 +140,7 @@ describe("Pi-only local tool routing", () => {
     ["writeArgs", ["bash", "edit"], "mcp_pi_edit, mcp_pi_bash"],
     ["writeArgs", ["bash", "Edit"], "mcp_pi_Edit, mcp_pi_bash"],
     ["deleteArgs", ["bash", "delete_file"], "mcp_pi_delete_file, mcp_pi_bash"],
+    ["fetchArgs", ["bash", "webfetch"], "mcp_pi_webfetch, mcp_pi_bash"],
   ] as const)("keeps specialized tools visible for %s", (execCase, available, expected) => {
     expect(nativeToolRejectReason(execCase, tools(...available))).toContain(expected);
   });
@@ -158,8 +160,19 @@ describe("Pi-only local tool routing", () => {
     expect(localToolPolicyText(tools("search_repository"))).not.toContain("No Pi MCP tools");
   });
 
-  it("still executes fetch through the async native path", async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response("web content"));
+  it.each([
+    "https://example.com/",
+    "http://127.0.0.1/private",
+    "http://[::1]/private",
+    "http://10.0.0.1/private",
+    "http://169.254.169.254/latest/meta-data/",
+    "https://redirect.example/to-private",
+    "file:///etc/passwd",
+    "not a URL",
+  ])("rejects native fetch for %s without network or background work", (url) => {
+    const fetch = vi.fn(() => {
+      throw new Error("must never fetch");
+    });
     vi.stubGlobal("fetch", fetch);
     try {
       const frames: Uint8Array[] = [];
@@ -167,16 +180,15 @@ describe("Pi-only local tool routing", () => {
       const onMcp = vi.fn();
       expect(
         server.handleExecMessageInner(
-          exec("fetchArgs", { url: "https://example.com/" }),
-          tools("bash"),
+          exec("fetchArgs", { url }),
+          tools("webfetch"),
           (frame) => frames.push(frame),
           onMcp,
           (pending) => work.push(pending),
         ),
       ).toBe(true);
-      expect(work).toHaveLength(1);
-      await Promise.all(work);
-      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(work).toHaveLength(0);
+      expect(fetch).not.toHaveBeenCalled();
       expect(onMcp).not.toHaveBeenCalled();
       expect(frames).toHaveLength(1);
       expect(fromBinary(AgentClientMessageSchema, frames[0]!.subarray(5))).toMatchObject({
@@ -187,7 +199,12 @@ describe("Pi-only local tool routing", () => {
             execId: "exec-12",
             message: {
               case: "fetchResult",
-              value: { result: { case: "success", value: { content: "web content" } } },
+              value: {
+                result: {
+                  case: "error",
+                  value: { url, error: expect.stringContaining("mcp_pi_webfetch") },
+                },
+              },
             },
           },
         },
@@ -195,6 +212,42 @@ describe("Pi-only local tool routing", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("does not invent a web tool when none is exposed", () => {
+    const frames: Uint8Array[] = [];
+    server.handleExecMessageInner(
+      exec("fetchArgs", { url: "https://example.com" }),
+      [],
+      (frame) => frames.push(frame),
+      vi.fn(),
+    );
+    const answer = fromBinary(AgentClientMessageSchema, frames[0]!.subarray(5));
+    expect(JSON.stringify(answer)).toContain("No Pi MCP tools are exposed");
+    expect(JSON.stringify(answer)).not.toContain("mcp_pi_webfetch");
+    expect(localToolPolicyText([])).toContain("Native client-side web fetch is also disabled");
+  });
+
+  it("hands explicit Pi web tool calls to Pi without fetching inside the provider", () => {
+    const onMcp = vi.fn();
+    const send = vi.fn();
+    const args = { url: "https://example.com", format: "markdown" };
+    expect(
+      server.handleExecMessageInner(
+        exec("mcpArgs", {
+          toolName: "mcp_pi_webfetch",
+          toolCallId: "web-1",
+          args: encodeMcpArgsMap(args),
+        }),
+        tools("webfetch"),
+        send,
+        onMcp,
+      ),
+    ).toBe(true);
+    expect(send).not.toHaveBeenCalled();
+    expect(onMcp).toHaveBeenCalledWith(
+      expect.objectContaining({ toolName: "webfetch", decodedArgs: JSON.stringify(args) }),
+    );
   });
 
   it.each(["**/*.ts", "*.{ts,js}"])(
@@ -251,6 +304,7 @@ describe("Pi-only local tool routing", () => {
         );
         const prompt = JSON.stringify(messages.filter((message) => message.role === "user"));
         expect(prompt).toContain("Native Cursor local tools are disabled");
+        expect(prompt).toContain("Native client-side web fetch is also disabled");
         expect(prompt).toContain("mcp_pi_bash");
         expect(prompt).not.toContain("PRIVATE SYSTEM");
         expect(prompt).not.toContain("OLD HISTORY");
@@ -338,6 +392,21 @@ function harness(retry?: StreamIdleRetryController) {
 }
 
 describe("local tool rejection budget on the stream", () => {
+  it("counts rejected fetches toward the existing retry budget", () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    try {
+      const h = harness();
+      for (let i = 0; i < 8; i++)
+        h.send(execFrame("fetchArgs", { url: "http://localhost/private" }, i));
+      expect(fetch).not.toHaveBeenCalled();
+      expect(h.output.error).toHaveBeenCalledTimes(1);
+      expect(h.bridge.end).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("stops after eight mixed rejections despite text and heartbeat progress, without retrying", () => {
     const retry = { currentAttempt: 1, maxRetries: 3, restart: vi.fn(() => true) };
     const h = harness(retry);

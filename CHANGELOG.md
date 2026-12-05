@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Add Gemini 4 Neon (`gemini-4-neon`) to the offline fallback catalog with image support and a 200K default context window. Live discovery remains authoritative for extended context and selectable effort variants. Use Cursor's documented $3 input / $15 output / $0.15 cache-read pricing per million tokens, including discovered Neon variants.
+
+### Security
+
+- Sanitize extension debug logs with the existing recursive credential redactor, redact strings before truncation so long JWTs remain recognizable, and redact model-discovery errors before writing them to the console.
+- Update Pi development dependencies to 1.8.0, Vitest/coverage to 4.1.12, and vulnerable transitive dependencies with validated security resolutions. Remove obsolete Pi AI/glob pins. Node.js 22.19.0 or newer is now required.
+- Share the high/critical audit gate between CI and publishing; add weekly/manual CI scans and a build check. Record dependency remediation and the existing-log review in `SECURITY-AUDIT.md`.
+- Remove native client-side web fetch to close its private-network SSRF and unbounded response-buffering paths. Requests receive typed errors directing the model to registered Pi tools; no network request or automatic tool execution occurs. Repeated fetch rejections share the existing eight-request retry budget. Cursor-hosted web search/fetch are unchanged; registered Pi tools enforce their own network controls.
+
 ## [1.4.39] - 2026-10-08
 
 ### Fixed

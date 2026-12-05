@@ -43,4 +43,9 @@ describe("secret redaction", () => {
     expect(sanitized.access).toBe("<redacted>");
     expect(sanitized.modelId).toBe("composer-2");
   });
+
+  it("redacts long JWTs before truncation can hide their signature", () => {
+    const jwt = ["eyJheader", "sensitivePayload".repeat(400), "signature"].join(".");
+    expect(sanitizeForDebug(jwt)).toBe("[redacted-jwt]");
+  });
 });

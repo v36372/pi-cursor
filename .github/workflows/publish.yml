@@ -39,6 +39,9 @@ jobs:
       - name: Run checks (typecheck, lint, format, tests)
         run: yarn check
 
+      - name: Block releases with high or critical dependency advisories
+        run: yarn audit:ci
+
       - name: Publish to npm (skip if version already exists)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

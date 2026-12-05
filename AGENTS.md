@@ -10,7 +10,7 @@ Guidance and repository standards for LLM coding agents working on `@rahularya01
 
 ### Core Stack
 
-- **Runtime:** Node.js >= 22 (ESM native `"type": "module"`)
+- **Runtime:** Node.js >= 22.19.0 (ESM native `"type": "module"`)
 - **Peer Dependencies:** `@earendil-works/pi-ai` (>=0.80.0), `@earendil-works/pi-coding-agent` (>=0.80.0)
 - **Protobuf / RPC:** `@bufbuild/protobuf` v2, `@bufbuild/buf` for schema compilation (`proto/agent.proto`)
 - **Transport:** In-process HTTP/2 (`src/client/h2-session.ts` for streaming, `src/client/h2-unary.ts` for unary RPCs) — no subprocess
@@ -148,7 +148,7 @@ src/
 
 ### 7. Runtime Support: Node.js Only
 
-- Node.js >= 22 is the only supported runtime. Yarn 4 is the package manager (`nodeLinker: node-modules`).
+- Node.js >= 22.19.0 is the only supported runtime. Yarn 4 is the package manager (`nodeLinker: node-modules`).
 - `node:sqlite` (auth cascade tier 4) uses Node's built-in module, including the `{ readOnly: true }` option.
 - Tests use Vitest. Prefer `vi.mock()` for module factories and `toHaveBeenCalledTimes(1)` over `toHaveBeenCalledOnce()`.
 

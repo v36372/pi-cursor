@@ -1,4 +1,4 @@
-/** Local operations are executed by Pi, never by the provider. */
+/** Local operations and client-side web fetch are executed by Pi tools, never by the provider. */
 import { create } from "@bufbuild/protobuf";
 
 import { McpToolDefinitionSchema, type McpToolDefinition } from "../proto/agent_pb.js";
@@ -6,8 +6,8 @@ import { cursorMcpToolName, cursorMcpToolNames } from "./root-prompt.js";
 
 export const MAX_LOCAL_TOOL_REJECTIONS = 8;
 export const LOCAL_TOOL_LOOP_ERROR =
-  `Cursor repeatedly requested disabled local tools (${MAX_LOCAL_TOOL_REJECTIONS} requests without a Pi tool result). ` +
-  "Local operations must use the registered Pi MCP tools. Stopped to avoid an endless retry loop.";
+  `Cursor repeatedly requested disabled native tools (${MAX_LOCAL_TOOL_REJECTIONS} requests without a Pi tool result). ` +
+  "Local operations and client-side web fetch must use the registered Pi MCP tools. Stopped to avoid an endless retry loop.";
 
 const LOCAL_TOOL_HINTS: Record<string, string[]> = {
   readArgs: ["read", "Read", "bash"],
@@ -19,9 +19,10 @@ const LOCAL_TOOL_HINTS: Record<string, string[]> = {
   shellStreamArgs: ["bash"],
   backgroundShellSpawnArgs: ["bash"],
   writeShellStdinArgs: ["bash"],
+  fetchArgs: ["webfetch", "web_fetch", "fetch", "Fetch"],
 };
 
-/** Identifies native file and shell requests that must be rejected in favor of Pi tools. */
+/** Identifies native file, shell and fetch requests rejected in favor of Pi tools. */
 export function isLocalToolExec(execCase: string): boolean {
   return Object.hasOwn(LOCAL_TOOL_HINTS, execCase);
 }
@@ -108,8 +109,9 @@ export function localToolPolicyText(tools: McpToolDefinition[]): string {
   return (
     "Local file reads, searches, directory listings, writes, deletions and shell commands " +
     "must use Pi MCP tools. Native Cursor local tools are disabled; do not call or retry them. " +
+    "Native client-side web fetch is also disabled; use a registered Pi web tool according to its schema. " +
     (available.length
-      ? (names.length ? `Local Pi MCP tools: ${names.join(", ")}. ` : "") +
+      ? (names.length ? `Pi MCP tools: ${names.join(", ")}. ` : "") +
         (clashes.length ? `To avoid a name clash, ${clashes.join("; ")}. ` : "") +
         "Other exposed Pi tools may also support the operation. Follow each tool's input schema. " +
         "If no registered tool supports an operation, report that limitation."

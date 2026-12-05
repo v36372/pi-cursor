@@ -23,6 +23,7 @@ export const MODEL_COST_TABLE: Record<string, ModelCost> = {
   "gemini-3-flash": { input: 0.5, output: 3, cacheRead: 0.05, cacheWrite: 0 },
   "gemini-3-pro": { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
   "gemini-3.1-pro": { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
+  "gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 },
   "gpt-5": { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 0 },
   "gpt-5-mini": { input: 0.25, output: 2, cacheRead: 0.025, cacheWrite: 0 },
   "gpt-5.2": { input: 1.75, output: 14, cacheRead: 0.175, cacheWrite: 0 },
@@ -65,6 +66,10 @@ export const MODEL_COST_PATTERNS: Array<{ match: (id: string) => boolean; cost: 
   { match: (id) => /gpt-5\.2/i.test(id), cost: MODEL_COST_TABLE["gpt-5.2"] ?? DEFAULT_COST },
   { match: (id) => /gpt-5.*mini/i.test(id), cost: MODEL_COST_TABLE["gpt-5-mini"] ?? DEFAULT_COST },
   { match: (id) => /gpt-5/i.test(id), cost: MODEL_COST_TABLE["gpt-5"] ?? DEFAULT_COST },
+  {
+    match: (id) => /^gemini-4-neon(?:-|$)/i.test(id),
+    cost: MODEL_COST_TABLE["gemini-4-neon"] ?? DEFAULT_COST,
+  },
   {
     match: (id) => /gemini.*3\.1/i.test(id),
     cost: MODEL_COST_TABLE["gemini-3.1-pro"] ?? DEFAULT_COST,

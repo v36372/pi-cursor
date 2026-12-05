@@ -137,7 +137,7 @@ function isSensitiveDebugKey(key: string): boolean {
 
 export function sanitizeForDebug(value: unknown): unknown {
   if (value == null) return value;
-  if (typeof value === "string") return redactSecrets(truncateDebugString(value));
+  if (typeof value === "string") return truncateDebugString(redactSecrets(value));
   if (typeof value === "number" || typeof value === "boolean") return value;
   if (value instanceof Uint8Array || Buffer.isBuffer(value)) {
     const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
